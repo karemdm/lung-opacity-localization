@@ -1,0 +1,22 @@
+# Data preparation
+pandas
+numpy
+opencv-python
+Pillow
+pydicom
+scikit-image
+tqdm
+
+# CNN classifiers (Classifier/)
+tensorflow>=2.4
+keras-efficientnets
+scikit-learn
+matplotlib
+seaborn
+
+# Ensemble / evaluation (Detector/Ensemble, Detector/NMS_Others.ipynb)
+ensemble-boxes
+
+# YOLOv5 and YOLOX are cloned and installed inside their notebooks:
+#   https://github.com/ultralytics/yolov5
+#   https://github.com/roboflow-ai/YOLOX  (fork of Megvii-BaseDetection/YOLOX)

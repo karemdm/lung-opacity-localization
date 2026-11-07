@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# data, weights and experiment outputs (not distributed)
+*.dcm
+*.png
+*.jpg
+*.pt
+*.pth
+*.h5
+*.onnx
+Detector/YoloV5/yolov5/
+Detector/YoloX/YOLOX/
+apex/
+runs/
+YOLOX_outputs/
