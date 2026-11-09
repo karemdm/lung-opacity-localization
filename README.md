@@ -7,13 +7,16 @@ The pipeline converts DICOM studies into 640 × 640 images, trains **YOLOv5** an
 
 ## Pipeline
 
-```
-DICOM ─► 1_Dataset ─► 640×640 images + CSV with boxes
-                      │
-                      ├─► Detector/YoloV5 ─┐
-                      ├─► Detector/YoloX  ─┴─► Detector/Ensemble (WBF) ─► mAP evaluation
-                      │
-                      └─► Classifier (binary CNNs) ─► predictions / metrics
+```mermaid
+flowchart LR
+    A["DICOM studies"] --> B["1_Dataset<br/>640×640 images + CSV with boxes"]
+    B --> C["Detector/YoloV5"]
+    B --> D["Detector/YoloX"]
+    C --> E["Detector/Ensemble (WBF)"]
+    D --> E
+    E --> F["mAP evaluation"]
+    B --> G["Classifier<br/>(binary CNNs)"]
+    G --> H["Predictions / metrics"]
 ```
 
 ### 1. Dataset preparation (`1_Dataset/`)
