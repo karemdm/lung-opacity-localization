@@ -36,10 +36,10 @@ flowchart LR
 | `YoloV5/GerarLabels.ipynb` | Converts ground truth and predictions to the format used for evaluation. |
 | `YoloV5/coco128_modified.yaml` | Dataset configuration (classes `covid`, `normal`). |
 | `YoloX/1_Dados/` | Splits the classes and converts the boxes to Pascal VOC XML. |
-| `YoloX/1_*.ipynb` | Create the VOC folder structure expected by YOLOX. |
+| `YoloX/1_*.ipynb` | Create the VOC folder structure expected by YOLOX (`1_1_*` also starts a YOLOX-S training run). |
 | `YoloX/2_YoloX_PosCriacaoConjTrain*.ipynb`, `YoloX_DatasetOriginal_Covid.ipynb` | Train, evaluate and test YOLOX-S (VOC experiment, FP16). |
-| `YoloX/demo.py` | YOLOX inference script used by the notebooks (see *Credits*). |
-| `NMS_Others.ipynb` | Compares NMS, Soft-NMS and WBF with the `ensemble-boxes` library. |
+| `YoloX/demo.py` | YOLOX inference script used by the notebooks (third-party, see *Credits*). |
+| `NMS_Others.ipynb` | Compares NMS, Soft-NMS and WBF with the `ensemble-boxes` library (`iou_thr=0.5`, model weights `[2, 1]`). |
 | `Ensemble/EnsembleModel.ipynb` | Fuses YOLOv5 and YOLOX predictions with WBF (`iou_thr=0.4`, model weights `[2, 1]`). |
 | `Ensemble/Test_Evaluation.ipynb` | Converts the boxes to VOC coordinates and computes mAP on the test set. |
 
@@ -66,11 +66,11 @@ pip install -r requirements.txt
 pip install jupyter
 ```
 
-YOLOv5 and YOLOX are cloned and installed from inside their notebooks.
+YOLOv5 and YOLOX are cloned and installed from inside their notebooks (the YOLOX notebooks clone the [Roboflow fork](https://github.com/roboflow-ai/YOLOX) of YOLOX). Several notebooks were written for Google Colab (`/content/...` paths, Colab links in the first cell).
 
 ## Data
 
-The images are **not** included in this repository. The CSV labels and DICOM study IDs follow the public Kaggle chest X-ray COVID-19 detection data. Download the data yourself and accept its terms of use before running the notebooks.
+The images are **not** included in this repository. The CSV labels and DICOM study IDs follow the public Kaggle chest X-ray COVID-19 detection data. Download the data yourself and accept its terms of use (competition rules) before running the notebooks; `1_Dataset/CSV_Files/CSV_CasosSemBBRemovidos.csv` is derived from those labels and is subject to the same terms.
 
 ## Running the notebooks
 
@@ -80,11 +80,11 @@ The images are **not** included in this repository. The CSV labels and DICOM stu
 
 ## Credits and license
 
-- `Detector/YoloX/demo.py` comes from [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX), Copyright (c) Megvii, Inc. and its affiliates, licensed under Apache-2.0.
+- `Detector/YoloX/demo.py` comes from [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX), Copyright (c) Megvii, Inc. and its affiliates, licensed under the [Apache License 2.0](https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE); it keeps its original copyright header. YOLOX itself (and the Roboflow fork) is cloned at run time and is not distributed here.
 - [Ultralytics YOLOv5](https://github.com/ultralytics/yolov5) (AGPL-3.0) is cloned at run time and is not distributed here.
 - WBF implementation: [ZFTurbo/Weighted-Boxes-Fusion](https://github.com/ZFTurbo/Weighted-Boxes-Fusion) (`ensemble-boxes`, MIT).
 - The image resize helper is adapted from a public Kaggle notebook by xhlulu (credited in the code).
 
 The code in this repository is released under the [MIT License](LICENSE). Third-party files keep their original licenses.
 
-This is research code and is **not** a medical device: it must not be used for diagnosis.
+This is research code and is **not** a medical device: it has not been clinically validated and must not be used for diagnosis or any clinical decision.
