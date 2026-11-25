@@ -201,7 +201,8 @@ class Predictor(object):
             bb_string = ' '.join(map(str, (bboxes[i].numpy()).astype(int)))
             
             file.write(str(int(cls[i].numpy())) + ' ' + str(scores[i].numpy()) + ' ' + str(bb_string) + '\n')
-         
+        file.close()
+
         ###############################################################################
   
 
