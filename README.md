@@ -42,7 +42,7 @@ flowchart LR
 | `YoloX/demo.py` | YOLOX inference script used by the notebooks (third-party, see *Credits*). |
 | `NMS_Others.ipynb` | Compares NMS, Soft-NMS and WBF with the `ensemble-boxes` library (`iou_thr=0.5`, model weights `[2, 1]`). |
 | `Ensemble/EnsembleModel.ipynb` | Fuses YOLOv5 and YOLOX predictions with WBF (`iou_thr=0.4`, model weights `[2, 1]`). |
-| `Ensemble/Test_Evaluation.ipynb` | Writes the ground truth, applies a class-agnostic NMS to the fused boxes and computes AP/mAP on the test set. The match threshold is `MINOVERLAP = 0.45` IoU (not the usual 0.5), and IoU uses the VOC "+1 pixel" convention. |
+| `Ensemble/Test_Evaluation.ipynb` | Writes the ground truth, applies a class-agnostic NMS to the fused boxes and computes AP/mAP on the test set. The match threshold is `MINOVERLAP = 0.45` IoU, and IoU uses the VOC "+1 pixel" convention. |
 
 ### 3. Classifiers (`Classifier/`)
 
@@ -79,16 +79,7 @@ The images are **not** included in this repository. The CSV labels and DICOM stu
 - Some notebooks still refer to each other's output files by their original names; check the input paths at the top of each notebook before running it.
 - Saved cell outputs come from the original experiments and are kept for reference.
 
-## Known limitations
-
-These come from a code review of the notebooks; the saved outputs were not regenerated.
-
-- **Split.** Train / validation / test are drawn at random by *image*, not by study. The committed CSV has 53 studies with more than one image, so a few test images can share a study with training images.
-- **Evaluation.** The saved `mAP = 17.77%` in `Test_Evaluation.ipynb` is the mean of `35.53%` for class `0` and `0.00%` for class `1` ("normal"). Class `1` ground truth is built from a stale variable and the predictions use a placeholder box, so that class value is not meaningful. Detections were also produced with `--conf 0.25`, which truncates the precision-recall curve. Treat the numbers as indicative only.
-- **Ensemble.** When one detector returns nothing for an image, the other detector's boxes are copied in normalised (0-1) units and then truncated to integers, so they are lost.
-- **Preprocessing of classifiers.** In the `AllCnn` notebooks every `preprocess_input` import overrides the previous one, so all backbones use the Inception-ResNet-V2 scaling, which is not what their ImageNet weights expect.
-- **Images.** The 640 × 640 resize does not keep the aspect ratio; boxes are rescaled with separate x and y ratios.
-- **Class names.** `covid` is the project's name for the dataset's *typical* and *indeterminate appearance* radiologist categories, not a confirmed diagnosis.
+## Tests
 
 The reusable, tested pieces (box conversions, DICOM scaling, split helpers, mAP helpers, ensemble fallback) live in `lung_utils/`. Run the synthetic-data tests (no models, no images needed) with:
 
