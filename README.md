@@ -10,13 +10,14 @@ The pipeline converts DICOM studies into 640 × 640 images, trains **YOLOv5** an
 ```mermaid
 flowchart LR
     A["DICOM studies"] --> B["1_Dataset<br/>640×640 images + CSV with boxes"]
-    B --> C["Detector/YoloV5"]
-    B --> D["Detector/YoloX"]
+    B --> S["Random split by image<br/>train / val / test"]
+    S --> C["Detector/YoloV5"]
+    S --> D["Detector/YoloX"]
     C --> E["Detector/Ensemble (WBF)"]
     D --> E
-    E --> F["mAP evaluation"]
-    B --> G["Classifier<br/>(binary CNNs)"]
-    G --> H["Predictions / metrics"]
+    E --> F["Test_Evaluation<br/>NMS + mAP (IoU 0.45)"]
+    S --> G["Classifier<br/>(binary CNNs)"]
+    G --> H["Predictions / metrics<br/>(threshold 0.5)"]
 ```
 
 ### 1. Dataset preparation (`1_Dataset/`)
@@ -33,7 +34,7 @@ flowchart LR
 |---|---|
 | `YoloV5/1_Divide_Dados_Train_Test/` | Splits the data into train / validation / test sets and writes YOLO-format labels. |
 | `YoloV5/YoloV5_Train_Test.ipynb` | Clones Ultralytics YOLOv5 and trains / validates / runs inference (YOLOv5 s/m/l/x and P6 variants, 640 px). |
-| `YoloV5/GerarLabels.ipynb` | Converts ground truth and predictions to the format used for evaluation. |
+| `YoloV5/GerarLabels.ipynb` | Converts the YOLOv5 predictions (normalised centre/size) to pixel `class conf x1 y1 x2 y2` files. The ground-truth export in this notebook is commented out; `Ensemble/Test_Evaluation.ipynb` writes the ground truth. |
 | `YoloV5/coco128_modified.yaml` | Dataset configuration (classes `covid`, `normal`). |
 | `YoloX/1_Dados/` | Splits the classes and converts the boxes to Pascal VOC XML. |
 | `YoloX/1_*.ipynb` | Create the VOC folder structure expected by YOLOX (`1_1_*` also starts a YOLOX-S training run). |
@@ -41,7 +42,7 @@ flowchart LR
 | `YoloX/demo.py` | YOLOX inference script used by the notebooks (third-party, see *Credits*). |
 | `NMS_Others.ipynb` | Compares NMS, Soft-NMS and WBF with the `ensemble-boxes` library (`iou_thr=0.5`, model weights `[2, 1]`). |
 | `Ensemble/EnsembleModel.ipynb` | Fuses YOLOv5 and YOLOX predictions with WBF (`iou_thr=0.4`, model weights `[2, 1]`). |
-| `Ensemble/Test_Evaluation.ipynb` | Converts the boxes to VOC coordinates and computes mAP on the test set. |
+| `Ensemble/Test_Evaluation.ipynb` | Writes the ground truth, applies a class-agnostic NMS to the fused boxes and computes AP/mAP on the test set. The match threshold is `MINOVERLAP = 0.45` IoU, and IoU uses the VOC "+1 pixel" convention. |
 
 ### 3. Classifiers (`Classifier/`)
 
@@ -77,6 +78,15 @@ The images are **not** included in this repository. The CSV labels and DICOM stu
 - File paths in the notebooks are relative to the repository root (`./1_Dataset/...`, `./Detector/...`). Paths that point outside the repository (for example `./DatasetKaggleCovid/...`) refer to the downloaded dataset; adjust them to where you saved it.
 - Some notebooks still refer to each other's output files by their original names; check the input paths at the top of each notebook before running it.
 - Saved cell outputs come from the original experiments and are kept for reference.
+
+## Tests
+
+The reusable, tested pieces (box conversions, DICOM scaling, split helpers, mAP helpers, ensemble fallback) live in `lung_utils/`. Run the synthetic-data tests (no models, no images needed) with:
+
+```bash
+pip install pytest
+python -m pytest -q
+```
 
 ## Credits and license
 
